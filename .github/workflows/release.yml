@@ -138,7 +138,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Keep the rebuilt archive
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: MD.Scribe-${{ steps.v.outputs.version }}-rebuilt
           path: ${{ runner.temp }}/first/MD.Scribe-${{ steps.v.outputs.version }}.zip
