@@ -20,6 +20,6 @@
     "@fontsource-variable/jetbrains-mono": "^5.2.5",
     "katex": "^0.19.1",
     "lucide-static": "^0.577.0",
-    "mermaid": "^12.3.0"
+    "mermaid": "^12.4.0"
   }
 }
