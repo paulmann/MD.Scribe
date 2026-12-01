@@ -12,7 +12,7 @@
   "devDependencies": {
     "@tailwindcss/cli": "^4.3.5",
     "esbuild": "^0.28.2",
-    "puppeteer-core": "^24.43.1",
+    "puppeteer-core": "^25.19.0",
     "tailwindcss": "^4.1.0"
   },
   "dependencies": {
