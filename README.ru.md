@@ -1,6 +1,6 @@
 <!--
  * MD.Scribe — Documentation
- * Version: 3.6.3
+ * Version: 3.6.4
 -->
 
 # MD.Scribe 3
@@ -19,7 +19,7 @@ MD.Scribe — это самостоятельно размещаемая пла�
 [![Релиз](https://img.shields.io/github/v/release/paulmann/MD.Scribe?label=release&sort=semver)](https://github.com/paulmann/MD.Scribe/releases)
 [![Лицензия: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![PHP 8.5](https://img.shields.io/badge/PHP-8.5-777BB4?logo=php&logoColor=white)](https://php.net)
-[![Тесты](https://img.shields.io/badge/tests-241%20passed-brightgreen)](tests)
+[![Тесты](https://img.shields.io/badge/tests-283%20passed-brightgreen)](tests)
 [![Запросы к CDN](https://img.shields.io/badge/CDN%20requests-0-success)](#политика-отказа-от-cdn)
 
 <img src="https://github.com/paulmann/MD.Scribe/raw/main/assets/social-preview.png"
@@ -29,7 +29,7 @@ MD.Scribe — это самостоятельно размещаемая пла�
 [**Быстрый старт**](#быстрый-старт) · [**Обзор возможностей**](#обзор-возможностей) · [**Настройка**](#настройка--mdini) · [**Документация**](#документация) · [**Вики**](https://github.com/paulmann/MD.Scribe/wiki) · [**AGENTS.md**](AGENTS.md) · [**История изменений**](CHANGELOG.md) · [**Безопасность**](SECURITY.md) · [**Участие в проекте**](CONTRIBUTING.md)
 
 > **Состояние документации.** Версия и все числа в этом README измерены 2026-11-14 на дереве
-> `main` версии 3.6.3; команда, которой получено число, названа рядом с ним.
+> `main` версии 3.6.4; команда, которой получено число, названа рядом с ним.
 > Руководства по задачам находятся в [вики](https://github.com/paulmann/MD.Scribe/wiki/Home);
 > справочная документация — в [`docs/`](docs/installation.md).
 
@@ -294,13 +294,13 @@ curl -H "X-Api-Key: $API_KEY" -H 'Content-Type: application/json' \
 
 ## В цифрах
 
-Измерено 2026-11-14 на дереве `main` версии 3.6.3:
+Измерено 2026-12-20 на дереве `main` версии 3.6.4:
 
 | Показатель | Значение | Источник измерения |
 | --- | ---: | --- |
-| Исходные файлы PHP | 116 | `Get-ChildItem src,public,templates -Recurse -Filter *.php` |
-| Тестовые файлы | 22 | `Get-ChildItem tests -Recurse -Filter *.php` |
-| Тесты PHPUnit | 218 тестовов, 678 утверждений, 1 пропущен | `composer test` |
+| Исходные файлы PHP | 117 | `Get-ChildItem src,public,templates -Recurse -Filter *.php` |
+| Тестовые файлы | 33 | `Get-ChildItem tests -Recurse -Filter *.php` |
+| Тесты PHPUnit | 283 теста, 975 утверждений | `composer test` |
 | Страницы документации | 12 | `Get-ChildItem docs -Filter *.md` |
 | Пакеты Composer во время выполнения | 2 (`league/commonmark`, `scrivo/highlight.php`) | `composer.json` → `require` |
 | Отобранные темы | 12 | `config/themes.php` |
@@ -314,7 +314,7 @@ curl -H "X-Api-Key: $API_KEY" -H 'Content-Type: application/json' \
 composer install                 # dev deps: phpunit, phpstan
 cd tools/frontend && npm install && node build.mjs && cd ../..
 
-composer test                    # 218 PHPUnit tests, 689 assertions
+composer test                    # 283 PHPUnit tests, 975 assertions
 composer stan                    # PHPStan level 6
 php -S localhost:8080 -t public public/router.php
 ```
@@ -419,7 +419,7 @@ MD.Scribe/
 
 Одно логическое изменение на pull request, тест на новое поведение и никаких новых зависимостей
 времени выполнения без предварительного обсуждения. Обязательные проверки — `composer test`
-(218 тестовов) и `composer stan` (PHPStan уровня 6); обе должны завершиться с кодом `0`.
+(283 теста) и `composer stan` (PHPStan уровня 6); обе должны завершиться с кодом `0`.
 Соглашения, стиль коммитов, языковая политика документации и контрольный список для отчёта об
 ошибке: **[CONTRIBUTING.md](CONTRIBUTING.md)**. Проект следует
 [Contributor Covenant 2.1](CODE_OF_CONDUCT.md); помощь с вопросом или разбором описана в

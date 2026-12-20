@@ -1,6 +1,6 @@
 <!--
  * MD.Scribe — Documentation
- * Version: 3.6.3
+ * Version: 3.6.4
 -->
 
 # MD.Scribe 3
@@ -18,7 +18,7 @@ MD.Scribe, PHP 8.5 में लिखा गया एक स्व-होस�
 [![रिलीज़](https://img.shields.io/github/v/release/paulmann/MD.Scribe?label=release&sort=semver)](https://github.com/paulmann/MD.Scribe/releases)
 [![लाइसेंस: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![PHP 8.5](https://img.shields.io/badge/PHP-8.5-777BB4?logo=php&logoColor=white)](https://php.net)
-[![परीक्षण](https://img.shields.io/badge/tests-241%20passed-brightgreen)](tests)
+[![परीक्षण](https://img.shields.io/badge/tests-283%20passed-brightgreen)](tests)
 [![CDN अनुरोध](https://img.shields.io/badge/CDN%20requests-0-success)](#शून्य-cdn-नीति)
 
 <img src="https://github.com/paulmann/MD.Scribe/raw/main/assets/social-preview.png"
@@ -289,7 +289,7 @@ curl -H "X-Api-Key: $API_KEY" -H 'Content-Type: application/json' \
 | --- | ---: | --- |
 | PHP स्रोत फ़ाइलें | 116 | `Get-ChildItem src,public,templates -Recurse -Filter *.php` |
 | परीक्षण फ़ाइलें | 22 | `Get-ChildItem tests -Recurse -Filter *.php` |
-| PHPUnit परीक्षण | 214 परीक्षण, 678 अभिकथन, 1 छोड़ा गया | `composer test` |
+| PHPUnit परीक्षण | 283 परीक्षण, 975 अभिकथन | `composer test` |
 | दस्तावेज़ीकरण पेज | 12 | `Get-ChildItem docs -Filter *.md` |
 | रनटाइम Composer पैकेज | 2 (`league/commonmark`, `scrivo/highlight.php`) | `composer.json` → `require` |
 | चयनित थीम | 12 | `config/themes.php` |
@@ -303,7 +303,7 @@ curl -H "X-Api-Key: $API_KEY" -H 'Content-Type: application/json' \
 composer install                 # dev deps: phpunit, phpstan
 cd tools/frontend && npm install && node build.mjs && cd ../..
 
-composer test                    # 214 PHPUnit tests, 678 assertions
+composer test                    # 283 PHPUnit tests, 975 assertions
 composer stan                    # PHPStan level 6
 php -S localhost:8080 -t public public/router.php
 ```

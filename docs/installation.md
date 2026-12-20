@@ -8,7 +8,7 @@ PHP runs and pointing a web server at it.
 
 | Component | Required | Notes |
 | --- | --- | --- |
-| PHP | **8.5+** (verified on 8.5.12) | `mbstring`, `dom`, `libxml`, `json` |
+| PHP | **8.5+** (verified on 8.5.14) | `mbstring`, `dom`, `libxml`, `json` |
 | PHP (recommended) | `curl`, `phar`, `zip`, `opcache` | updater, backup archives, performance |
 | Web server | any | Apache, nginx, Caddy, LiteSpeed, `php -S` |
 | Disk | ~15 MB | app + vendored assets |

@@ -4,6 +4,90 @@ All notable changes to this project are documented here. The format is
 [Keep a Changelog](https://keepachangelog.com/en/2.0.0/) 2.0.0, and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 3.6.4 - 2026-12-20
+
+A watermark is the mark pressed into the paper — quiet, but hard to forge. This release is a
+security audit of the 3.6.3 tree, run on PHP 8.5.14: the CSRF gap on GET admin actions,
+anonymous updater modes, missing trust anchors in the self-updater, the symlink tunnel in the
+file layer, media served under a false type, and lower-severity hardening items found by four
+independent audits. The documented v2 contracts (download URLs, machine API envelope, admin
+action names) stay unchanged.
+
+### Added
+
+- `SECURITY_HSTS_SECONDS` (default `0`, off): emits `Strict-Transport-Security: max-age=<value>`
+  on HTTPS requests once set (for example `31536000`).
+- `MDSCRIBE_RELEASE_PIN` (environment): pins the release archive by sha256; the updater refuses
+  an archive that does not match before reading it.
+- Health checks `setup-log` (a leftover `storage/logs/setup.log` after setup) and `docroot`
+  (Layout B reminder).
+- Tests: media magic bytes, symlink containment, the admin CSRF gate, auth hardening, updater
+  trust anchors, search snippet escaping, sanitizer `srcset`/protocol-relative/`data-*` checks,
+  and literal-render pins for template syntax (`{{7*7}}` stays `{{7*7}}` — MD.Scribe has no
+  template engine, so a third-party report claiming SSTI through Jinja describes another
+  product).
+
+### Changed
+
+- Admin JSON API: GET reaches only the read-only allowlist (`file.read`, `revision.list`,
+  `revision.read`, `update.status`, `backup.list`, `trash.list`, `index.stats`, `logs.tail`,
+  `health.run`, `links.check`, `update.check` without `force=1`); every other action is
+  POST + CSRF and answers `405` on GET. The panel's forced update check now POSTs.
+- `updater.php`: the HTML modes `?update=true` and `?restore=…` require POST + an admin session
+  + the CSRF token; the landing page (tracked files) is visible to signed-in administrators
+  only.
+- Machine API prefers `X-Api-Key`; a key in the query string still works but is deprecated and
+  logged on every use (updater and render API).
+- `X-Powered-By` is no longer sent; the session cookie's Secure flag follows the
+  trusted-proxy-aware HTTPS test; `Request::origin()` validates the Host header and the
+  sitemap/RSS responses carry `Vary: Host`.
+- `league/commonmark` constrained to `>=2.10.15` (three advisories against 2.10.7:
+  GHSA-jj45-w5cj-2hc8, GHSA-8q9g-2c37-97xp and a low one); `composer audit` is clean.
+- `bootstrap.php` verified on PHP 8.5.14.
+
+### Fixed
+
+- **CSRF on GET admin actions (critical).** `AdminKernel::handle()` validated the token only on
+  POST while the action name came from the query string; a top-level cross-site GET
+  (SameSite=Lax sends the cookie) could run `settings.regenerate-key`, `index.rebuild`,
+  `cache.clear`, `update.apply`, `logout` and others without a token.
+- **Anonymous updater modes (high).** `updater.php?update=true` and `?restore=` applied code
+  changes without any authentication when the ALLOW_* flag was on.
+- **Updater trust anchors (high).** `tag_name` from the GitHub API is compared with the manifest
+  version inside the archive; the download length must equal the reported asset size; manifest
+  paths are validated (`..`, leading `/`, backslash refused, not skipped); release notes are
+  cached with HTML tags stripped.
+- **Symlink tunnel in the file layer (medium).** `ensureParentDirs()` and `createFolder()`
+  created directories through a symlink pointing outside the browse root; `scan()` and `tree()`
+  followed symlinks and listed or indexed files outside the root. Directory chains are created
+  segment by segment with an `insideRoot` check, and walkers skip links (a root `content`
+  symlink and links that stay inside the root keep working).
+- **Media served under a false type (medium).** `/content/*.svg` was reachable statically in
+  Layout B (the root `.htaccess` did not deny `content/`); the media controller now checks
+  magic bytes (SVG must begin as an SVG document) and answers 404 on a mismatch, and
+  `validateMedia()` re-checks the extension after symlink resolution. `storage/` gets a
+  deny-all `.htaccess` on first run; nginx rules are documented.
+- **Search snippet escaping (medium).** Past the tenth result the fallback used the raw stored
+  excerpt while the template prints it unescaped; it is now escaped with the same contract as
+  `snippet()`.
+- `HtmlSanitizer`: `srcset` candidates go through the same scheme/external-image policy as
+  `src`; protocol-relative image URLs obey `ALLOW_EXTERNAL_IMAGES`; `data-*` values carrying
+  scheme-only payloads (`javascript:`, `data:` — no `://` needed) are removed.
+- `AdminAuth`: the one-time setup code carries its issue time and expires after 24 hours
+  (legacy bare codes are accepted once and stamped); usernames over 64 characters or with
+  control bytes are rejected before comparison; failed-attempt counters are updated under
+  `flock`.
+- `adminUploadMd`: checks the PHP upload error and `is_uploaded_file()`; its comment no longer
+  claims admin uploads bypass `DISABLE_UPLOAD` (they never did).
+
+### Verification
+
+- PHPUnit on Windows, PHP 8.5.14: 283 tests, 975 assertions, 12 skipped (the symlink cases need
+  a privilege Windows does not grant; CI runs them on Linux); PHPStan level 6 clean; doctrine
+  checker 12 checks, 0 errors, 0 warnings.
+- `composer audit`: no advisories. `php -l` clean across `src`, `public`, `templates`, `tools`,
+  `tests`. Browser gate (`check-render.mjs`) and release artifact check ran before publishing.
+
 ## 3.6.3 - 2026-11-14
 
 An errata slip lists what a book got wrong. Both fixes here were found the same way: by

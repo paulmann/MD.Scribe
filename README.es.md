@@ -1,6 +1,6 @@
 <!--
  * MD.Scribe — Documentation
- * Version: 3.6.3
+ * Version: 3.6.4
 -->
 
 # MD.Scribe 3
@@ -19,7 +19,7 @@ todos los recursos se distribuyen localmente, por lo que toda la aplicación fun
 [![Versión](https://img.shields.io/github/v/release/paulmann/MD.Scribe?label=release&sort=semver)](https://github.com/paulmann/MD.Scribe/releases)
 [![Licencia: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![PHP 8.5](https://img.shields.io/badge/PHP-8.5-777BB4?logo=php&logoColor=white)](https://php.net)
-[![Pruebas](https://img.shields.io/badge/tests-241%20passed-brightgreen)](tests)
+[![Pruebas](https://img.shields.io/badge/tests-283%20passed-brightgreen)](tests)
 [![Peticiones CDN](https://img.shields.io/badge/CDN%20requests-0-success)](#política-de-cero-cdn)
 
 <img src="https://github.com/paulmann/MD.Scribe/raw/main/assets/social-preview.png"
@@ -304,7 +304,7 @@ Medido el 2026-11-14 sobre el árbol `main` de la 3.6.0:
 | --- | ---: | --- |
 | Archivos fuente PHP | 116 | `Get-ChildItem src,public,templates -Recurse -Filter *.php` |
 | Archivos de prueba | 22 | `Get-ChildItem tests -Recurse -Filter *.php` |
-| Pruebas PHPUnit | 214 pruebas, 678 aserciones, 1 omitida | `composer test` |
+| Pruebas PHPUnit | 283 pruebas, 975 aserciones | `composer test` |
 | Páginas de documentación | 12 | `Get-ChildItem docs -Filter *.md` |
 | Paquetes de Composer en tiempo de ejecución | 2 (`league/commonmark`, `scrivo/highlight.php`) | `composer.json` → `require` |
 | Temas seleccionados | 12 | `config/themes.php` |
@@ -318,7 +318,7 @@ Medido el 2026-11-14 sobre el árbol `main` de la 3.6.0:
 composer install                 # dev deps: phpunit, phpstan
 cd tools/frontend && npm install && node build.mjs && cd ../..
 
-composer test                    # 214 PHPUnit tests, 678 assertions
+composer test                    # 283 PHPUnit tests, 975 assertions
 composer stan                    # PHPStan level 6
 php -S localhost:8080 -t public public/router.php
 ```
