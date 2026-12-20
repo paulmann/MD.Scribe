@@ -10,7 +10,7 @@
         "ext-json": "*",
         "ext-dom": "*",
         "ext-libxml": "*",
-        "league/commonmark": "^2.7",
+        "league/commonmark": ">=2.10.15",
         "scrivo/highlight.php": "^9.18"
     },
     "require-dev": {
