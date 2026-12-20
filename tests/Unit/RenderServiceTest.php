@@ -205,4 +205,26 @@ final class RenderServiceTest extends TestCase
     {
         self::assertSame('text', $this->service->process('hello', ' TEXT ')->format);
     }
+
+    /**
+     * SSTI pin: MD.Scribe has no template engine in the document path (PHP +
+     * commonmark). Template-syntax payloads are content, not expressions, and
+     * must come back verbatim rather than evaluated.
+     */
+    public function testTemplateSyntaxInContentIsRenderedLiterally(): void
+    {
+        $fragment = $this->service->process('{{7*7}} and {{config}}', 'markdown');
+
+        self::assertStringContainsString('{{7*7}}', $fragment->html);
+        self::assertStringContainsString('{{config}}', $fragment->html);
+        self::assertStringNotContainsString('49', $fragment->html);
+    }
+
+    public function testPythonSandboxEscapePayloadIsNotEvaluated(): void
+    {
+        $fragment = $this->service->process("{{''.__class__.__mro__}}", 'markdown');
+
+        self::assertStringContainsString('class', $fragment->html);
+        self::assertStringContainsString('mro', $fragment->html);
+    }
 }

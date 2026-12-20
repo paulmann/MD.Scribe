@@ -40,7 +40,7 @@ final class FeedController
             . $urls
             . "</urlset>\n";
 
-        return Response::xml($xml)->withCache(3600);
+        return Response::xml($xml)->withCache(3600)->withHeader('Vary', 'Host');
     }
 
     public function feed(): Response
@@ -85,6 +85,6 @@ final class FeedController
             . $items
             . "</channel></rss>\n";
 
-        return Response::xml($xml)->withCache(900);
+        return Response::xml($xml)->withCache(900)->withHeader('Vary', 'Host');
     }
 }

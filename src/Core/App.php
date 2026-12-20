@@ -54,15 +54,17 @@ final class App
 
         $this->config = Config::instance();
         $this->logger = new Logger($this->config);
-        $https = (string) ($_SERVER['HTTPS'] ?? 'off');
+        $this->request = Request::fromGlobals($scriptUrl, $assetBase);
+        // The secure-cookie flag follows the same trusted-proxy-aware test the
+        // rest of the app uses for HTTPS, not the raw $_SERVER['HTTPS'] value
+        // (behind a TLS-terminating proxy that one is 'off' for every request).
         $this->session = new Session(
             idleTimeout: 3600,
-            secure: $https !== '' && $https !== 'off',
+            secure: $this->request->isSecure($this->config->str('TRUSTED_PROXIES')),
         );
         // Sessions back CSRF protection for the clipboard/upload APIs and the
         // admin login. First-party, HttpOnly, SameSite=Lax — no tracking.
         $this->session->start();
-        $this->request = Request::fromGlobals($scriptUrl, $assetBase);
         $this->flags = new FeatureFlags($this->config, $this->request->cookies());
         $this->csrf = new Csrf($this->session);
         $this->audit = new AuditLog($this->request);
@@ -154,14 +156,16 @@ final class App
             return;
         }
 
-        header('X-Powered-By: MD.Scribe ' . Version::VERSION);
-
         if ($this->config->bool('SECURITY_HEADERS')) {
             header('X-Content-Type-Options: nosniff');
             header('X-Frame-Options: SAMEORIGIN');
             header('Referrer-Policy: strict-origin-when-cross-origin');
             header("Permissions-Policy: geolocation=(), microphone=(), camera=(), payment=()");
             header('Cross-Origin-Opener-Policy: same-origin');
+            $hsts = $this->config->int('SECURITY_HSTS_SECONDS');
+            if ($hsts > 0 && $this->request->isSecure($this->config->str('TRUSTED_PROXIES'))) {
+                header('Strict-Transport-Security: max-age=' . $hsts);
+            }
         }
 
         if ($this->config->bool('SECURITY_CSP')) {

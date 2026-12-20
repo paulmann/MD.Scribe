@@ -40,6 +40,12 @@ final class MediaController
         'xml' => 'text/plain; charset=utf-8',
     ];
 
+    /** Extensions whose leading bytes carry a known magic number. */
+    private const array SIGNED_EXTENSIONS = [
+        'png', 'jpg', 'jpeg', 'gif', 'webp', 'avif', 'bmp', 'ico', 'svg',
+        'pdf', 'zip', 'mp4', 'webm', 'mp3', 'ogg', 'wav',
+    ];
+
     public function __construct(private readonly App $app)
     {
     }
@@ -53,6 +59,11 @@ final class MediaController
         }
 
         $ext = strtolower(pathinfo($absolute, PATHINFO_EXTENSION));
+        if (!$this->signatureMatches($absolute, $ext)) {
+            $this->app->logger->warning('media signature mismatch', ['path' => $relative, 'ext' => $ext]);
+
+            return Response::text('Not found.', 404)->noStore();
+        }
         $stat = @stat($absolute);
         $mtime = is_array($stat) ? (int) $stat['mtime'] : time();
         $size = is_array($stat) ? (int) $stat['size'] : 0;
@@ -100,5 +111,66 @@ final class MediaController
         }
 
         return Response::text('Not found.', 404)->noStore();
+    }
+
+    /**
+     * Do the leading bytes match the type the extension claims?
+     *
+     * The allowlist and the symlink check decide *which* files may be served;
+     * this decides that the served file is what it says it is — a text file
+     * renamed to .png or an HTML page renamed to .svg never reaches the browser
+     * under an image MIME type. Text formats (txt/csv/json/xml) are not sniffed:
+     * they are served as text/plain and have no magic number.
+     */
+    private function signatureMatches(string $path, string $ext): bool
+    {
+        if (!in_array($ext, self::SIGNED_EXTENSIONS, true)) {
+            return true;
+        }
+        $head = $this->head($path, 1024);
+        if ($head === '') {
+            return false;
+        }
+
+        return match ($ext) {
+            'png' => str_starts_with($head, "\x89PNG\r\n\x1a\n"),
+            'jpg', 'jpeg' => str_starts_with($head, "\xFF\xD8\xFF"),
+            'gif' => str_starts_with($head, 'GIF87a') || str_starts_with($head, 'GIF89a'),
+            'webp' => str_starts_with($head, 'RIFF') && substr($head, 8, 4) === 'WEBP',
+            'avif' => preg_match('/^.{4}ftyp(?:avif|avis)/s', $head) === 1,
+            'bmp' => str_starts_with($head, 'BM'),
+            'ico' => str_starts_with($head, "\x00\x00\x01\x00") || str_starts_with($head, "\x00\x00\x02\x00"),
+            'pdf' => str_starts_with($head, '%PDF-'),
+            'zip' => in_array(substr($head, 0, 4), ["PK\x03\x04", "PK\x05\x06", "PK\x07\x08"], true),
+            'mp4' => substr($head, 4, 4) === 'ftyp',
+            'webm' => str_starts_with($head, "\x1A\x45\xDF\xA3"),
+            'mp3' => str_starts_with($head, 'ID3') || (strlen($head) > 1 && ord($head[0]) === 0xFF && (ord($head[1]) & 0xE0) === 0xE0),
+            'ogg' => str_starts_with($head, 'OggS'),
+            'wav' => str_starts_with($head, 'RIFF') && substr($head, 8, 4) === 'WAVE',
+            'svg' => $this->isSvgDocument($head),
+        };
+    }
+
+    /** An SVG must begin as an SVG document — not as an HTML page with an <svg> blob. */
+    private function isSvgDocument(string $head): bool
+    {
+        $text = (string) preg_replace('/^(?:\xEF\xBB\xBF|\s+|<!--[\s\S]*?-->)+/', '', $head);
+        if (preg_match('/^<svg[\s>\/]/i', $text) === 1 || preg_match('/^<!doctype\s+svg/i', $text) === 1) {
+            return true;
+        }
+
+        return preg_match('/^<\?xml\b/i', $text) === 1 && preg_match('/<svg[\s>\/]/i', $text) === 1;
+    }
+
+    private function head(string $path, int $bytes): string
+    {
+        $handle = @fopen($path, 'rb');
+        if ($handle === false) {
+            return '';
+        }
+        $head = (string) @fread($handle, $bytes);
+        fclose($handle);
+
+        return $head;
     }
 }

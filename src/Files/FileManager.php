@@ -67,6 +67,9 @@ final class FileManager
                     continue;
                 }
                 $full = $dir . DIRECTORY_SEPARATOR . $entry;
+                if (is_link($full)) {
+                    continue; // a symlink is never part of the corpus
+                }
                 $relPath = $rel === '' ? $entry : $rel . '/' . $entry;
                 if (is_dir($full)) {
                     if (str_starts_with($entry, '.') || in_array($entry, ['node_modules', 'vendor', 'md.backup', 'storage'], true)) {
@@ -266,8 +269,10 @@ final class FileManager
         if ($real !== false && is_dir($real)) {
             return ['ok' => false, 'status' => 409, 'error' => 'Folder already exists.'];
         }
-        if (!@mkdir($target, 0o755, true) && !is_dir($target)) {
-            return ['ok' => false, 'status' => 500, 'error' => 'Cannot create folder.'];
+        // A symlink anywhere in the chain must not carry the new folder
+        // outside the browse root: mkdir(..., true) follows links blindly.
+        if (!$this->createSegments($segments)) {
+            return ['ok' => false, 'status' => 400, 'error' => 'Folder path refused or cannot be created.'];
         }
         $this->audit?->record('content.mkdir', $actor, ['path' => implode('/', $segments)]);
 
@@ -344,7 +349,8 @@ final class FileManager
 
     /**
      * Create missing parent directories for a validated relative path.
-     * Returns false when any segment fails validation.
+     * Returns false when any segment fails validation or resolves through a
+     * symlink that leaves the browse root.
      */
     private function ensureParentDirs(string $relative): bool
     {
@@ -356,9 +362,34 @@ final class FileManager
         if ($segments === null || $segments === []) {
             return $segments === [];
         }
+
+        return $this->createSegments($segments);
+    }
+
+    /**
+     * Walk the segment chain below the root, creating missing directories one
+     * by one. A segment that is a symlink must resolve back inside the browse
+     * root — the release layout legitimately points content/ at another
+     * directory, but a link inside the corpus must never be a tunnel out of it.
+     *
+     * @param list<string> $segments
+     */
+    private function createSegments(array $segments): bool
+    {
+        $rootReal = realpath($this->root());
+        if ($rootReal === false) {
+            return false;
+        }
         $current = $this->root();
         foreach ($segments as $segment) {
             $current .= DIRECTORY_SEPARATOR . $segment;
+            if (is_link($current)) {
+                $resolved = realpath($current);
+                if ($resolved === false || !$this->validator()->insideRoot($resolved, $rootReal)) {
+                    return false;
+                }
+                $current = $resolved;
+            }
             if (!is_dir($current) && !@mkdir($current, 0o755) && !is_dir($current)) {
                 return false;
             }

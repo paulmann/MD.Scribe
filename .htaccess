@@ -3,13 +3,18 @@
 # If your document root is public/, this file is never read — the .htaccess
 # inside public/ applies instead. If your document root IS the project root,
 # these rules protect every internal directory and keep PHP files unexecuted.
+#
+# content/ is denied too: in that layout the corpus is reachable statically,
+# which bypasses ?media= (attachment policy for SVG/archives, nosniff, magic
+# byte check). Documents and media still load through index.php. nginx does
+# not read .htaccess: see docs/security.md for the matching location block.
 
 Options -Indexes
 
 # Never serve internal resources.
 <IfModule mod_rewrite.c>
   RewriteEngine On
-  RewriteRule ^(src|config|storage|templates|tests|tools|vendor|docs|deploy|node_modules)(/|$) - [F,L]
+  RewriteRule ^(src|config|content|storage|templates|tests|tools|vendor|docs|deploy|node_modules)(/|$) - [F,L]
   RewriteRule (^|/)\. - [F,L]
 </IfModule>
 

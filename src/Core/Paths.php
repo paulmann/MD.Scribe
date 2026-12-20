@@ -114,6 +114,12 @@ final class Paths
     /**
      * Make sure every writable storage directory exists.
      *
+     * The storage root gets a deny-all .htaccess for Apache installs whose
+     * document root is the project root (layout B): storage holds backups, logs,
+     * state and the setup code, and nothing in it is meant to be fetched over
+     * HTTP. nginx ignores .htaccess files — docs/security.md carries the
+     * matching location block. Written once; an existing file is left alone.
+     *
      * @return list<string> directories that could not be created
      */
     public static function ensureStorage(): array
@@ -133,6 +139,12 @@ final class Paths
             if (!is_dir($dir) && !@mkdir($dir, 0o755, true) && !is_dir($dir)) {
                 $missing[] = $dir;
             }
+        }
+        $deny = self::storage() . '/.htaccess';
+        if (is_dir(self::storage()) && !is_file($deny)) {
+            @file_put_contents($deny, "# Deny all direct web access to storage/ (written by Paths::ensureStorage).\n"
+                . "<IfModule mod_authz_core.c>\n  Require all denied\n</IfModule>\n"
+                . "<IfModule !mod_authz_core.c>\n  Order allow,deny\n  Deny from all\n</IfModule>\n");
         }
 
         return $missing;

@@ -26,6 +26,8 @@ final class AdminAuth
 {
     public const string SESSION_KEY = 'mdv_admin';
     private const int WINDOW_SECONDS = 900;
+    private const int SETUP_CODE_TTL = 86400;
+    private const int MAX_USERNAME_LENGTH = 64;
 
     public function __construct(
         private readonly Config $config,
@@ -74,6 +76,12 @@ final class AdminAuth
         }
 
         $expectedUser = $this->config->str('ADMIN_USERNAME') ?: 'admin';
+        if (strlen($username) > self::MAX_USERNAME_LENGTH || preg_match('/[\x00-\x1F\x7F]/', $username) === 1) {
+            $this->recordAttempt($ip);
+            $this->audit->record('admin.login_failed', 'invalid-username', ['ip' => $ip]);
+
+            return ['ok' => false, 'error' => 'Invalid credentials.', 'locked' => $this->lockSeconds($ip)];
+        }
         $hash = $this->config->str('ADMIN_PASSWORD_HASH');
         $userOk = hash_equals($expectedUser, $username);
         $passOk = $hash !== '' && password_verify($password, $hash);
@@ -117,18 +125,35 @@ final class AdminAuth
         return $ip === '127.0.0.1' || $ip === '::1';
     }
 
-    /** One-time setup code, generated once into storage/logs/setup.log. */
+    /**
+     * One-time setup code, generated once into storage/logs/setup.log.
+     *
+     * Stored as `<hex32>:<issued-at>`; a code older than SETUP_CODE_TTL is
+     * replaced with a fresh one. A legacy bare hash (no timestamp) is accepted
+     * once and stamped with the current time, so it starts expiring instead of
+     * living forever.
+     */
     public function setupCode(): string
     {
         $file = Paths::logs() . '/setup.log';
+        $now = time();
         if (is_file($file)) {
             $existing = trim((string) @file_get_contents($file));
-            if (preg_match('/^[a-f0-9]{32}$/', $existing) === 1) {
-                return $existing;
+            if (preg_match('/^([a-f0-9]{32})(?::(\d+))?$/', $existing, $match) === 1) {
+                $issued = isset($match[2]) ? (int) $match[2] : 0;
+                if ($issued === 0) {
+                    @file_put_contents($file, $match[1] . ':' . $now, LOCK_EX);
+                    @chmod($file, 0o600);
+
+                    return $match[1];
+                }
+                if ($now - $issued <= self::SETUP_CODE_TTL) {
+                    return $match[1];
+                }
             }
         }
         $code = bin2hex(random_bytes(16));
-        @file_put_contents($file, $code, LOCK_EX);
+        @file_put_contents($file, $code . ':' . $now, LOCK_EX);
         @chmod($file, 0o600);
 
         return $code;
@@ -165,9 +190,30 @@ final class AdminAuth
     private function recordAttempt(string $ip): void
     {
         $file = $this->stateFile($ip);
-        $attempts = $this->attempts($ip);
-        $attempts[] = time();
-        @file_put_contents($file, (string) json_encode($attempts), LOCK_EX);
+        // Read-modify-write under an exclusive lock: two parallel failed logins
+        // used to overwrite each other's timestamp and undercount the attempts.
+        $handle = @fopen($file, 'c+');
+        if ($handle === false) {
+            return;
+        }
+        try {
+            if (!@flock($handle, LOCK_EX)) {
+                return;
+            }
+            $raw = (string) stream_get_contents($handle);
+            $data = json_validate($raw) ? json_decode($raw, true) : [];
+            $attempts = is_array($data) ? array_map(intval(...), $data) : [];
+            $cutoff = time() - self::WINDOW_SECONDS;
+            $attempts = array_values(array_filter($attempts, static fn (int $t): bool => $t > $cutoff));
+            $attempts[] = time();
+            rewind($handle);
+            ftruncate($handle, 0);
+            fwrite($handle, (string) json_encode($attempts));
+            fflush($handle);
+            flock($handle, LOCK_UN);
+        } finally {
+            fclose($handle);
+        }
     }
 
     /** @return list<int> */

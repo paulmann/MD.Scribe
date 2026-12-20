@@ -163,4 +163,37 @@ final class HtmlSanitizerTest extends TestCase
             self::assertStringNotContainsString('id=', $out, 'id should be dropped: ' . $value);
         }
     }
+
+    public function testSrcsetCandidatesGetTheSameCheckAsSrc(): void
+    {
+        $blocked = (new HtmlSanitizer(true, false, false))->sanitize('<img src="/a.png" srcset="https://tracker.example/pixel 1x, /b.png 2x">');
+        self::assertStringNotContainsString('srcset', $blocked);
+
+        $allowed = (new HtmlSanitizer(true, false, true))->sanitize('<img src="/a.png" srcset="https://cdn.example/a.png 1x">');
+        self::assertStringContainsString('srcset=', $allowed);
+
+        $js = $this->sanitize('<img src="/a.png" srcset="javascript:alert(1) 1x">', raw: true);
+        self::assertStringNotContainsString('javascript:', $js);
+    }
+
+    public function testProtocolRelativeImageObeysTheExternalImagePolicy(): void
+    {
+        $blocked = (new HtmlSanitizer(true, false, false))->sanitize('<img src="//evil.example/pixel.png">');
+        self::assertStringNotContainsString('evil.example', $blocked);
+
+        $allowed = (new HtmlSanitizer(true, false, true))->sanitize('<img src="//cdn.example/ok.png">');
+        self::assertStringContainsString('//cdn.example/ok.png', $allowed);
+    }
+
+    public function testDataAttributeWithSchemeOnlyPayloadIsRemoved(): void
+    {
+        $out = $this->sanitize('<span data-copy-source="javascript:alert(1)">x</span>');
+        self::assertStringNotContainsString('data-copy-source', $out);
+
+        $out2 = $this->sanitize('<span data-copy-source="data:text/html,<x>">x</span>');
+        self::assertStringNotContainsString('data-copy-source', $out2);
+
+        $ok = $this->sanitize('<span data-gterm="tbl-1:0:2">API</span>');
+        self::assertStringContainsString('data-gterm="tbl-1:0:2"', $ok);
+    }
 }

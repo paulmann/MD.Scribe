@@ -97,6 +97,7 @@ everyone (shown as <kbd>locked</kbd> in the UI).
 | `ALLOW_EXTERNAL_IMAGES` | true | Permit `http(s)` image sources |
 | `SECURITY_HEADERS` | true | nosniff / frame / referrer / permissions / COOP headers |
 | `SECURITY_CSP` | true | Content-Security-Policy with per-request nonces |
+| `SECURITY_HSTS_SECONDS` | 0 | `Strict-Transport-Security: max-age=<value>` on HTTPS requests when > 0 (`31536000` recommended); 0 = off |
 | `TRUSTED_PROXIES` | *(empty)* | CSV of proxy IPs allowed to set `X-Forwarded-*` |
 
 ## Performance

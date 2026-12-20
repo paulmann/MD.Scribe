@@ -238,6 +238,12 @@ final class Request
         $host = (string) ($this->server['HTTP_HOST'] ?? $this->server['SERVER_NAME'] ?? 'localhost');
         // Strip port for well-known ports; keep it otherwise.
         $host = preg_replace('/:(80|443)$/', '', $host) ?? $host;
+        // A Host header is attacker-controlled: it must look like a hostname or
+        // an IP literal (plus an optional port), never carry a path, quotes or
+        // markup. Anything else falls back to localhost.
+        if (preg_match('/^(?:[A-Za-z0-9.\-]+|\[[0-9A-Fa-f:.]+\])(?::\d{1,5})?$/', $host) !== 1) {
+            $host = 'localhost';
+        }
 
         return $scheme . '://' . $host;
     }

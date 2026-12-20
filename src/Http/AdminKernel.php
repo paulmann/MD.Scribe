@@ -34,6 +34,18 @@ use MdViewer\Files\WikilinkResolver;
 
 final class AdminKernel
 {
+    /**
+     * JSON actions that may be reached with GET (no state change) once
+     * authenticated. Everything else is POST + CSRF — the same invariant the
+     * panel states for every mutating call. `update.check` is allowed on GET
+     * only in its cached (non-forced) form.
+     */
+    private const array READ_ACTIONS = [
+        'file.read', 'revision.list', 'revision.read', 'update.status',
+        'backup.list', 'trash.list', 'index.stats', 'logs.tail', 'health.run',
+        'links.check',
+    ];
+
     private AdminAuth $auth;
 
     public function __construct(private readonly App $app)
@@ -60,7 +72,8 @@ final class AdminKernel
         // ── JSON actions ───────────────────────────────────────────────────
         $action = (string) ($req->query('action') ?? $req->post('action') ?? '');
         if ($action !== '') {
-            if ($req->isPost() && !$this->app->csrf->validate($req)) {
+            $isPost = $req->isPost();
+            if ($isPost && !$this->app->csrf->validate($req)) {
                 return Response::json(['ok' => false, 'error' => 'CSRF token missing or invalid.'], 403);
             }
             if (in_array($action, ['login', 'setup'], true)) {
@@ -68,6 +81,17 @@ final class AdminKernel
             }
             if (!$this->auth->isAuthenticated()) {
                 return Response::json(['ok' => false, 'error' => 'unauthorized'], 401);
+            }
+            // GET reaches only the read-only allowlist: a top-level cross-site
+            // navigation sends the SameSite=Lax cookie, so a mutating action on
+            // GET ran without a CSRF token (regenerate-key, index.rebuild,
+            // update.apply, cache.clear, logout, …).
+            if (!$isPost) {
+                $readOnly = in_array($action, self::READ_ACTIONS, true)
+                    || ($action === 'update.check' && $req->query('force') !== '1');
+                if (!$readOnly) {
+                    return Response::json(['ok' => false, 'error' => 'POST required (with CSRF token).'], 405);
+                }
             }
             if ($action === 'logout') {
                 $this->auth->logout();
@@ -284,9 +308,18 @@ final class AdminKernel
         if (!is_array($file)) {
             return Response::json(['ok' => false, 'error' => 'missing file'], 400);
         }
-        // Admin uploads bypass the reader DISABLE_UPLOAD gate but are audited.
+        // The DISABLE_UPLOAD gate applies to admin uploads too (saveMarkdown
+        // is called without the clipboard flag): fail-closed, not a bypass.
+        $error = (int) ($file['error'] ?? UPLOAD_ERR_NO_FILE);
+        if ($error !== UPLOAD_ERR_OK) {
+            return Response::json(['ok' => false, 'error' => 'Upload failed with PHP error code ' . $error . '.'], 400);
+        }
+        $tmp = (string) ($file['tmp_name'] ?? '');
+        if ($tmp === '' || !is_uploaded_file($tmp)) {
+            return Response::json(['ok' => false, 'error' => 'Missing upload payload.'], 400);
+        }
         $result = $this->app->uploader()->saveMarkdown(
-            (string) @file_get_contents((string) ($file['tmp_name'] ?? '')),
+            (string) @file_get_contents($tmp),
             (string) ($file['name'] ?? ''),
             (string) ($this->app->request->post('dir') ?? ''),
             $actor,

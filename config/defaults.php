@@ -301,6 +301,11 @@ return [
         'label' => 'Send Content-Security-Policy',
         'description' => 'Strict CSP with per-request nonces for inline scripts/styles.',
     ],
+    'SECURITY_HSTS_SECONDS' => [
+        'type' => 'int', 'default' => 0, 'section' => 'security',
+        'label' => 'HSTS max-age (seconds)',
+        'description' => 'Emit Strict-Transport-Security on HTTPS requests when above 0 (31536000 = one year). 0 = off — enable once HTTPS is verified.',
+    ],
     'TRUSTED_PROXIES' => [
         'type' => 'string', 'default' => '', 'section' => 'security',
         'label' => 'Trusted proxies (CSV)',

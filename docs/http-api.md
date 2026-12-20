@@ -146,7 +146,14 @@ Reader upload; gated by `DISABLE_UPLOAD`. Field `file` + `dir`.
 
 All actions require an authenticated session; all POSTs require
 `X-CSRF-Token` (or `_token`). Statuses: `401` unauthorized, `403` CSRF/flag,
-`404`, `409` conflict, `413`, `400`.
+`405` mutating action without POST, `404`, `409` conflict, `413`, `400`.
+
+**GET is read-only.** GET reaches only this allowlist: `file.read`,
+`revision.list`, `revision.read`, `update.status`, `backup.list`, `trash.list`,
+`index.stats`, `logs.tail`, `health.run`, `links.check`, and `update.check`
+without `force=1`. Every other action (including `update.check` with `force=1`,
+`index.rebuild`, `cache.clear`, `settings.regenerate-key`, `logout`) must be
+POST with a CSRF token; a GET answers `405`.
 
 | Action | Method | Payload → Result |
 | --- | --- | --- |
@@ -166,7 +173,7 @@ All actions require an authenticated session; all POSTs require
 | `backup.list` / `backup.delete` | GET/POST | `id` |
 | `backup.restore` | POST | `id` (needs `ALLOW_RESTORE`) → `{ok, files, pre_restore}` |
 | `backup.download` | GET | `id` → zip stream |
-| `update.check` | GET | `force=1?` → `{ok, current, latest, newer, notes, url}` |
+| `update.check` | GET cached / POST `force=1` | `{ok, current, latest, newer, notes, url}` |
 | `update.status` | GET | manifest-vs-disk per tracked file |
 | `update.apply` | POST | needs `ALLOW_UPDATE` → `{ok, from, to, replaced, unchanged, backup}` |
 | `settings.set` | POST (JSON) | `{KEY: value, …}` → `{ok, applied[], errors[]}` |
@@ -193,6 +200,15 @@ GET  updater.php?api_key=<key>&action=status&format=json
 GET  updater.php?api_key=<key>&action=conflicts&format=json
 POST updater.php?api_key=<key>&action=install&format=json[&dry_run=1]
 ```
+
+Header vs query (3.6.4): send the key as `X-Api-Key: <API_KEY>`. The v2 query
+string form still works but is deprecated and logged on every use (query
+strings land in access logs, proxy logs and browser history).
+
+HTML modes of `updater.php` (3.6.4): `?update=true` and `?restore=…` require
+POST + an authenticated admin session + the CSRF token (`_token` field or
+`X-CSRF-Token` header); a GET answers `405`, an anonymous POST `401`. The
+landing page shows the tracked-file table only to signed-in administrators.
 
 Envelope (unchanged from v2):
 

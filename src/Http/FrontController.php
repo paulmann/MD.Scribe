@@ -53,6 +53,10 @@ final class FrontController
             // taken when a key is actually supplied — without one the request
             // keeps the legacy session+CSRF contract below.
             if ($api === 'render' && self::hasApiKey($req)) {
+                if (($req->header('X-Api-Key') ?? '') === '' && $req->hasQuery('api_key')) {
+                    $this->app->logger->warning('render API: api_key in the query string is deprecated; send X-Api-Key instead');
+                }
+
                 return (new RenderApiController($this->app->config))->handle($req);
             }
 

@@ -266,6 +266,11 @@ final class PathValidator
         if ($realPath === false || !$this->insideRoot($realPath, $realBase) || !is_file($realPath)) {
             return null;
         }
+        // The extension must survive the resolution: a symlink may not change
+        // what gets served (the file-side layer 14, applied to media).
+        if (strtolower(pathinfo($realPath, PATHINFO_EXTENSION)) !== $ext) {
+            return null;
+        }
 
         return $realPath;
     }

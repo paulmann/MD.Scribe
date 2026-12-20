@@ -112,9 +112,11 @@ final class SearchIndex
             if ($doc === null) {
                 continue;
             }
+            // Same contract as snippet(): the template prints this raw,
+            // pre-escaped, with <mark> as the only allowed markup.
             $snippet = count($results) < 10
                 ? $this->snippet((string) $doc['path'], $terms)
-                : (string) ($doc['excerpt'] ?? '');
+                : htmlspecialchars((string) ($doc['excerpt'] ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
             $results[] = [
                 'path' => (string) $doc['path'],
                 'title' => (string) $doc['title'],

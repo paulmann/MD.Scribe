@@ -16,13 +16,21 @@
  * conflicts, errors}. The recommended UI for v3 is the admin panel
  * (public/admin.php → Updates); this shim exists for bookmarks, scripts
  * and control panels built against v2.
+ *
+ * Security (3.6.4): the HTML modes `?update=true` and `?restore=…` are
+ * mutating operations and now require POST + an authenticated admin session +
+ * the CSRF token (`_token` field or X-CSRF-Token header). The machine API is
+ * key-authenticated as before; the key belongs in the `X-Api-Key` header, and
+ * `?api_key=` in the query string is deprecated (logged on every use).
  */
 
 declare(strict_types=1);
 
 require __DIR__ . '/src/bootstrap.php';
 
+use MdViewer\Admin\AdminAuth;
 use MdViewer\Admin\UpdateService;
+use MdViewer\Core\App;
 use MdViewer\Core\AuditLog;
 use MdViewer\Core\Config;
 use MdViewer\Core\Logger;
@@ -42,7 +50,12 @@ $service = new UpdateService($config, $logger, $audit);
 $method = strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET'));
 $action = (string) ($_GET['action'] ?? '');
 $format = (string) ($_GET['format'] ?? '');
-$apiKey = (string) ($_GET['api_key'] ?? '');
+$headerKey = (string) ($_SERVER['HTTP_X_API_KEY'] ?? '');
+$queryKey = (string) ($_GET['api_key'] ?? '');
+$apiKey = $headerKey !== '' ? $headerKey : $queryKey;
+if ($headerKey === '' && $queryKey !== '') {
+    $logger->warning('updater machine API: api_key in the query string is deprecated; send X-Api-Key instead');
+}
 
 $e = static fn (mixed $v): string => htmlspecialchars((string) $v, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 
@@ -157,6 +170,13 @@ if ($format === 'json' && $action !== '') {
 
 // ── HTML modes ─────────────────────────────────────────────────────────────
 
+// Boot the app so the HTML modes share the admin session and CSRF token: App
+// installs the security headers and starts the session the panel already uses.
+$scriptName = str_replace('\\', '/', (string) ($_SERVER['SCRIPT_NAME'] ?? '/updater.php'));
+$assetBase = rtrim(str_replace('\\', '/', dirname($scriptName)), '/');
+$app = App::boot('updater', $scriptName, $assetBase);
+$auth = new AdminAuth($config, $app->session, $app->request, $logger, $audit);
+
 $layout = static function (string $title, string $body) use ($e): void {
     echo '<!doctype html><html lang="en"><head><meta charset="utf-8">'
         . '<meta name="viewport" content="width=device-width,initial-scale=1">'
@@ -178,8 +198,35 @@ $layout = static function (string $title, string $body) use ($e): void {
         . '</style></head><body><div class="wrap">' . $body . '</div></body></html>';
 };
 
-// ?update=true — direct apply (ALLOW_UPDATE required)
+/**
+ * Gate for the mutating HTML modes: POST + authenticated admin session + CSRF.
+ * A top-level GET used to apply an update or restore a backup anonymously.
+ */
+$requireAdmin = static function () use ($app, $auth, $layout, $e, $adminLink): void {
+    if (!$app->request->isPost()) {
+        http_response_code(405);
+        header('Allow: POST');
+        $layout('POST required', '<h1>POST required</h1><p class="sub">This action changes the installation and only accepts POST with an admin session and a CSRF token.</p>'
+            . '<p><a class="btn ghost" href="updater.php">← Back</a></p>');
+        exit;
+    }
+    if (!$auth->isAuthenticated()) {
+        http_response_code(401);
+        $layout('Sign in required', '<h1>Sign in required</h1><p class="sub">Sign in to the admin panel first, then run the update or restore from that session.</p>'
+            . '<p><a class="btn" href="' . $e($adminLink) . '?page=login">Open the admin login</a></p>');
+        exit;
+    }
+    if (!$app->csrf->validate($app->request)) {
+        http_response_code(403);
+        $layout('CSRF token missing', '<h1>CSRF token missing or invalid</h1><p class="sub">Reload the admin panel and try again from there.</p>'
+            . '<p><a class="btn ghost" href="' . $e($adminLink) . '?page=updates">← Updates</a></p>');
+        exit;
+    }
+};
+
+// ?update=true — direct apply (POST + admin session + CSRF; ALLOW_UPDATE required)
 if (($_GET['update'] ?? '') === 'true' || ($_GET['update'] ?? '') === '1') {
+    $requireAdmin();
     if (!$config->bool('ALLOW_UPDATE')) {
         http_response_code(403);
         $layout('Update disabled', '<h1>Update disabled</h1><p class="sub">Set <code>ALLOW_UPDATE = true</code> in <code>.md.ini</code> to enable updates.</p>');
@@ -196,8 +243,9 @@ if (($_GET['update'] ?? '') === 'true' || ($_GET['update'] ?? '') === '1') {
     exit;
 }
 
-// ?restore=latest|app-… — rollback (ALLOW_RESTORE required)
+// ?restore=latest|app-… — rollback (POST + admin session + CSRF; ALLOW_RESTORE required)
 if (isset($_GET['restore']) && (string) $_GET['restore'] !== '') {
+    $requireAdmin();
     if (!$config->bool('ALLOW_RESTORE')) {
         http_response_code(403);
         $layout('Restore disabled', '<h1>Restore disabled</h1><p class="sub">Set <code>ALLOW_RESTORE = true</code> in <code>.md.ini</code>.</p>');
@@ -218,7 +266,15 @@ if (isset($_GET['restore']) && (string) $_GET['restore'] !== '') {
     exit;
 }
 
-// Landing page — status table
+// Landing page — status table (signed-in administrators only)
+if (!$auth->isAuthenticated()) {
+    $layout('MD.Scribe updater', '<h1>MD.Scribe updater</h1>'
+        . '<div class="note">Update status, tracked files and backups are visible to signed-in administrators only. '
+        . '<a href="' . $e($adminLink) . '?page=login">Sign in to the admin panel</a> to view them or to apply an update.</div>');
+    exit;
+}
+
+$csrfField = '<input type="hidden" name="_token" value="' . $e($app->csrf->token()) . '">';
 $files = $service->status();
 $counts = ['present' => 0, 'modified' => 0, 'missing' => 0];
 foreach ($files as $file) {
@@ -236,7 +292,7 @@ foreach ($files as $file) {
 $check = $service->check();
 $checkLine = ($check['ok'] ?? false)
     ? (($check['newer'] ?? false)
-        ? '<p class="sub"><span class="badge warn">update available</span> v' . $e($check['latest']) . ' (you run v' . $e($check['current']) . ') — <a href="?update=true" class="btn" style="padding:.25rem .6rem">Check &amp; apply</a></p>'
+        ? '<p class="sub"><span class="badge warn">update available</span> v' . $e($check['latest']) . ' (you run v' . $e($check['current']) . ') — <form method="post" action="?update=true" style="display:inline">' . $csrfField . '<button type="submit" class="btn" style="padding:.25rem .6rem">Check &amp; apply</button></form></p>'
         : '<p class="sub"><span class="badge ok">up to date</span> v' . $e($check['current']) . '</p>')
     : '<p class="sub"><span class="badge warn">check failed</span> ' . $e($check['error'] ?? '') . '</p>';
 

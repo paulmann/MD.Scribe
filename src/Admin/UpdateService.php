@@ -27,6 +27,9 @@ use MdViewer\Core\Version;
 
 final class UpdateService
 {
+    /** A manifest entry must be a relative POSIX path with no traversal. */
+    private const string SAFE_REL_PATTERN = '#^[A-Za-z0-9._/\-]+$#';
+
     public function __construct(
         private readonly Config $config,
         private readonly Logger $logger = new Logger(),
@@ -112,7 +115,7 @@ final class UpdateService
             'current' => $current,
             'latest' => $tag,
             'newer' => $newer,
-            'notes' => mb_substr($notes, 0, 20000),
+            'notes' => mb_substr(strip_tags($notes), 0, 20000),
             'url' => $url,
             'checked_at' => date('c'),
             'archive' => $archive,
@@ -216,6 +219,9 @@ final class UpdateService
                 $sha = (string) ($entry['sha256'] ?? '');
                 if ($rel === '' || $sha === '') {
                     continue;
+                }
+                if (self::safeRelPath($rel) === false) {
+                    return ['ok' => false, 'error' => 'Manifest contains an unsafe path: ' . $rel . '; update refused.'];
                 }
                 $local = Paths::root() . '/' . $rel;
                 if (is_file($local) && hash_file('sha256', $local) === $sha) {
@@ -355,7 +361,7 @@ final class UpdateService
             foreach ((array) ($manifest['files'] ?? []) as $entry) {
                 $rel = (string) ($entry['path'] ?? '');
                 $sha = (string) ($entry['sha256'] ?? '');
-                if ($rel === '' || $sha === '' || preg_match('#^[A-Za-z0-9._/\-]+$#', $rel) !== 1) {
+                if ($rel === '' || $sha === '' || self::safeRelPath($rel) === false) {
                     continue;
                 }
                 $verified++;
@@ -403,6 +409,7 @@ final class UpdateService
 
         $assetUrl = '';
         $assetName = '';
+        $assetSize = 0;
         foreach ((array) ($release['data']['assets'] ?? []) as $asset) {
             if (!is_array($asset)) {
                 continue;
@@ -414,6 +421,7 @@ final class UpdateService
             }
             $assetUrl = $url;
             $assetName = $name;
+            $assetSize = (int) ($asset['size'] ?? 0);
             if (str_starts_with($name, 'MD.Scribe-')) {
                 break; // prefer the product archive over any extra zip
             }
@@ -434,6 +442,20 @@ final class UpdateService
         }
         if (strlen($download['body']) > 200 * 1024 * 1024) {
             return ['ok' => false, 'error' => 'Release archive is implausibly large; refused.'];
+        }
+        // The API reported the asset size: a body of another length is not the
+        // file GitHub listed, whatever it contains.
+        if ($assetSize > 0 && strlen($download['body']) !== $assetSize) {
+            return ['ok' => false, 'error' => 'Release archive size mismatch: API says ' . $assetSize . ' bytes, download is ' . strlen($download['body']) . '; update refused.'];
+        }
+        // Optional out-of-band anchor: MDSCRIBE_RELEASE_PIN=<sha256 of the archive>.
+        // When set, the downloaded bytes must hash to it before anything is read.
+        $pin = strtolower(trim((string) getenv('MDSCRIBE_RELEASE_PIN')));
+        if (str_starts_with($pin, 'sha256:')) {
+            $pin = substr($pin, 7);
+        }
+        if ($pin !== '' && !hash_equals($pin, hash('sha256', $download['body']))) {
+            return ['ok' => false, 'error' => 'Release archive does not match MDSCRIBE_RELEASE_PIN; update refused.'];
         }
         file_put_contents($zipPath, $download['body']);
 
@@ -480,11 +502,21 @@ final class UpdateService
         if (!is_array($manifest)) {
             return ['ok' => false, 'error' => 'Remote manifest is corrupt.'];
         }
+        // External anchor: the GitHub API's tag_name must name the same version
+        // the archive's manifest claims. The manifest alone is self-referential.
+        $apiTag = ltrim((string) ($release['data']['tag_name'] ?? ''), 'vV');
+        $archiveVersion = ltrim((string) ($manifest['version'] ?? ''), 'vV');
+        if ($apiTag !== '' && $archiveVersion !== '' && $apiTag !== $archiveVersion) {
+            return ['ok' => false, 'error' => 'version mismatch: api=' . $apiTag . ' archive=' . $archiveVersion . '; update refused.'];
+        }
         foreach ((array) ($manifest['files'] ?? []) as $entry) {
             $rel = (string) ($entry['path'] ?? '');
             $sha = (string) ($entry['sha256'] ?? '');
-            if ($rel === '' || $sha === '' || preg_match('#^[A-Za-z0-9._/\-]+$#', $rel) !== 1) {
+            if ($rel === '' || $sha === '') {
                 continue;
+            }
+            if (self::safeRelPath($rel) === false) {
+                return ['ok' => false, 'error' => 'Unsafe path in manifest: ' . $rel . '; update refused.'];
             }
             $candidate = $sourceRoot . '/' . $rel;
             if (!is_file($candidate) || hash_file('sha256', $candidate) !== $sha) {
@@ -493,6 +525,16 @@ final class UpdateService
         }
 
         return ['ok' => true, 'asset' => $assetName, 'sourceRoot' => $sourceRoot, 'manifest' => $manifest];
+    }
+
+    /** Relative path inside the installation root: no traversal, no leading slash, no backslash. */
+    private static function safeRelPath(string $rel): bool
+    {
+        return $rel !== ''
+            && preg_match(self::SAFE_REL_PATTERN, $rel) === 1
+            && !str_contains($rel, '..')
+            && !str_starts_with($rel, '/')
+            && !str_contains($rel, '\\');
     }
 
     /** Restore application files from an app-* backup. */

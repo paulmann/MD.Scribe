@@ -120,6 +120,12 @@ final class MarkdownRepository
                     continue;
                 }
                 $full = $dir . DIRECTORY_SEPARATOR . $entry;
+                if (is_link($full)) {
+                    // A symlink is never part of the corpus: following it would
+                    // index (and serve, through search) files that live outside
+                    // the browse root while passing every lexical check.
+                    continue;
+                }
                 if (is_dir($full)) {
                     if (str_starts_with($entry, '.') || in_array($entry, self::SKIP_DIRS, true)) {
                         continue;

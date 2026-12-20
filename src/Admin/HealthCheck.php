@@ -29,10 +29,12 @@ final class HealthCheck
             ...$this->writability(),
             $this->iniFile(),
             $this->adminPassword(),
+            $this->setupLeftover(),
             $this->apiKey(),
             $this->debugMode(),
             $this->opcache(),
             $this->contentRoot(),
+            $this->docrootLayout(),
             $this->securityFlags(),
         ];
 
@@ -120,6 +122,39 @@ final class HealthCheck
         $set = $hash !== '' && str_starts_with($hash, '$');
 
         return $this->check('admin-pass', 'Admin password', $set ? 'ok' : 'fail', $set ? 'set (hashed)' : 'NOT SET — open /admin.php to run first-time setup');
+    }
+
+    private function setupLeftover(): array
+    {
+        $log = Paths::logs() . '/setup.log';
+        $hash = $this->config->str('ADMIN_PASSWORD_HASH');
+        $set = $hash !== '' && str_starts_with($hash, '$');
+        if ($set && is_file($log)) {
+            return $this->check('setup-log', 'Setup code file', 'warn', 'storage/logs/setup.log is still present after setup — delete it');
+        }
+
+        return $this->check('setup-log', 'Setup code file', 'ok', is_file($log) ? 'waiting for first-run setup' : 'absent');
+    }
+
+    /**
+     * Layout B (document root = project root) is supported but needs server
+     * rules: Apache reads the root .htaccess, nginx needs the blocks in
+     * docs/security.md. Layout A (docroot = public/) needs nothing extra.
+     */
+    private function docrootLayout(): array
+    {
+        if (PHP_SAPI === 'cli') {
+            return $this->check('docroot', 'Document root layout', 'ok', 'not applicable (CLI)');
+        }
+        $script = str_replace('\\', '/', (string) ($_SERVER['SCRIPT_NAME'] ?? ''));
+        if ($script === '') {
+            return $this->check('docroot', 'Document root layout', 'ok', 'not applicable (unknown entry)');
+        }
+        if (str_contains($script, '/public/')) {
+            return $this->check('docroot', 'Document root layout', 'ok', 'layout A — document root is public/');
+        }
+
+        return $this->check('docroot', 'Document root layout', 'warn', 'layout B — project root is the document root; keep the root .htaccess or the nginx rules from docs/security.md');
     }
 
     private function apiKey(): array

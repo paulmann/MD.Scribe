@@ -621,7 +621,7 @@ function initUpdates() {
   checkBtn?.addEventListener('click', async () => {
     busy(checkBtn, true);
     try {
-      const data = await adminGet('update.check', { force: '1' });
+      const data = await adminAction('update.check', { force: '1' });
       if (!data?.ok) throw new Error(data?.error || 'Check failed');
       toast(data.newer ? `v${data.latest} available` : `Up to date (v${data.latest})`, data.newer ? 'info' : 'success', 5000);
       setTimeout(() => location.reload(), 800);

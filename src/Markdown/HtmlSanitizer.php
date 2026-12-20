@@ -327,6 +327,16 @@ final class HtmlSanitizer
                 continue;
             }
 
+            // srcset carries a list of candidate URLs — each one gets the same
+            // check as src (the old code checked href/src only, so a tracking
+            // pixel or a data: SVG slipped in through srcset).
+            if ($name === 'srcset') {
+                if (!$this->srcsetIsSafe($value, $tag)) {
+                    $node->removeAttribute($attr->nodeName);
+                }
+                continue;
+            }
+
             if ($name === 'target') {
                 $node->setAttribute('target', strtolower($value) === '_blank' ? '_blank' : '_self');
                 if ($node->getAttribute('target') === '_blank' && !$node->hasAttribute('rel')) {
@@ -339,9 +349,33 @@ final class HtmlSanitizer
     private function scrubUrlishData(\DOMElement $node, \DOMAttr $attr, string $value): void
     {
         // data-copy-source and friends may carry URLs — apply the same rules.
-        if (str_contains($value, '://') && !$this->urlIsSafe($value, 'a', 'href')) {
+        // Scheme-only payloads (`javascript:alert(1)`, `data:text/html,...`)
+        // contain no `://`, so the old substring test let them through; test the
+        // decoded, whitespace-stripped prefix as well.
+        $decoded = html_entity_decode($value, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $probe = strtolower((string) preg_replace('/[\x00-\x20]+/', '', $decoded));
+        $schemeOnly = str_starts_with($probe, 'javascript:') || str_starts_with($probe, 'vbscript:')
+            || str_starts_with($probe, 'data:') || str_starts_with($probe, 'blob:');
+        if ($schemeOnly || (str_contains($value, '://') && !$this->urlIsSafe($value, 'a', 'href'))) {
             $node->removeAttribute($attr->nodeName);
         }
+    }
+
+    /** Every URL in a srcset candidate list must pass the src policy. */
+    private function srcsetIsSafe(string $srcset, string $tag): bool
+    {
+        foreach (explode(',', $srcset) as $candidate) {
+            $candidate = trim($candidate);
+            if ($candidate === '') {
+                continue;
+            }
+            $url = (string) (preg_split('/\s+/', $candidate)[0] ?? '');
+            if ($url === '' || !$this->urlIsSafe($url, $tag, 'src')) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     private function urlIsSafe(string $url, string $tag, string $attr): bool
@@ -366,12 +400,20 @@ final class HtmlSanitizer
 
             return false;
         }
+        if (str_starts_with($lower, '//')) {
+            // Protocol-relative URLs are external links: same policy as http(s).
+            if (in_array($tag, ['img', 'source'], true) && !$this->allowExternalImages) {
+                return false;
+            }
+
+            return true;
+        }
         if (preg_match('#^[a-z][a-z0-9+.\-]*:#i', $decoded) === 1) {
             $scheme = strtolower((string) preg_replace('/:.*$/', '', $decoded));
             if (!in_array($scheme, ['http', 'https', 'mailto', 'tel'], true)) {
                 return false;
             }
-            if ($tag === 'img' && in_array($scheme, ['http', 'https'], true) && !$this->allowExternalImages) {
+            if (in_array($tag, ['img', 'source'], true) && in_array($scheme, ['http', 'https'], true) && !$this->allowExternalImages) {
                 return false;
             }
         }
