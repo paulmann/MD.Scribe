@@ -107,6 +107,46 @@ final class RenderServiceTest extends TestCase
         self::assertSame('html', $fragment->format);
     }
 
+    public function testCyrillicXBeforeMarkdownLikeTextIsNotASignal(): void
+    {
+        // «х» is D1 85 in UTF-8; a byte-wise \R split broke the word and
+        // exposed the tail as a line-start list item or bold span.
+        self::assertFalse(RenderService::hasMarkdownSignal('текстх- пункт'));
+        self::assertFalse(RenderService::hasMarkdownSignal('абвх**жирный**'));
+        self::assertSame('text', RenderService::detectFormat('текстх- пункт'));
+        self::assertSame('text', RenderService::detectFormat('хранилище'));
+        self::assertSame('text', RenderService::detectFormat('неиспользуемых'));
+    }
+
+    public function testRealMarkdownWithCyrillicIsStillDetected(): void
+    {
+        self::assertTrue(RenderService::hasMarkdownSignal('## Хранилище'));
+        self::assertTrue(RenderService::hasMarkdownSignal('- хвост'));
+        self::assertTrue(RenderService::hasMarkdownSignal("первая строка\n- хвост"));
+        self::assertTrue(RenderService::hasMarkdownSignal('**жирный**'));
+        self::assertTrue(RenderService::hasMarkdownSignal('смотри [ссылку](https://example.com)'));
+        self::assertSame('markdown', RenderService::detectFormat('[ссылка](https://example.com)'));
+    }
+
+    public function testCrLfAndCrStillSeparateLines(): void
+    {
+        self::assertTrue(RenderService::hasMarkdownSignal("вступление\r\n- хвост"));
+        self::assertTrue(RenderService::hasMarkdownSignal("вступление\r- хвост"));
+        self::assertTrue(RenderService::hasMarkdownSignal("вступление\r\n## Хранилище"));
+        self::assertSame('text', RenderService::detectFormat("строка один\r\nстрока два"));
+        self::assertSame('text', RenderService::detectFormat("строка один\rстрока два"));
+    }
+
+    public function testCyrillicWordsAreNotTornIntoReplacementCharacters(): void
+    {
+        foreach (['хранилище', 'неиспользуемых', 'текстх- пункт'] as $word) {
+            $fragment = $this->service->process($word);
+            self::assertSame('text', $fragment->format);
+            self::assertStringContainsString($word, $fragment->html);
+            self::assertStringNotContainsString("\u{FFFD}", $fragment->html);
+        }
+    }
+
     public function testAutoTreatsUnknownAngleBracketContentAsMarkdownOrText(): void
     {
         // `<?php` is not a tag from the block allowlist — no HTML, no MD signal.

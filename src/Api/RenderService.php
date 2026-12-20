@@ -133,7 +133,9 @@ final class RenderService
      */
     public static function hasMarkdownSignal(string $content): bool
     {
-        $lines = preg_split('/\R/', $content) ?: [];
+        // Explicit ASCII breaks: bare `\R` without `/u` also matches byte 0x85,
+        // the second byte of UTF-8 «х» (D1 85), and splits a word in half.
+        $lines = preg_split('/\r\n|\r|\n/', $content) ?: [];
         foreach ($lines as $line) {
             $trimmed = ltrim($line);
             if ($trimmed === '') {
@@ -157,8 +159,10 @@ final class RenderService
             if (preg_match('/^\|?[\s:|-]*-{3,}[\s:|-]*$/', $trimmed) === 1) {
                 return true; // table separator or horizontal rule
             }
-            if (preg_match('/\*\*[^*\n]+\*\*/', $line) === 1
-                || preg_match('/!?\[[^\]\n]+\]\([^)\s]+\)/', $line) === 1) {
+            // Inline signals need a token boundary on the left: `**` or `[`
+            // glued to a letter (`абвх**жирный**`) is not a construct.
+            if (preg_match('/(?<![\p{L}\p{N}])\*\*[^*\n]+\*\*/u', $line) === 1
+                || preg_match('/(?<![\p{L}\p{N}])!?\[[^\]\n]+\]\([^)\s]+\)/u', $line) === 1) {
                 return true; // bold, link or image
             }
         }
