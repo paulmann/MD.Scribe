@@ -13,6 +13,8 @@ declare(strict_types=1);
 
 namespace MdViewer\Api;
 
+use MdViewer\Markdown\InputGuard;
+
 final class RenderError extends \RuntimeException
 {
     public function __construct(
@@ -39,6 +41,15 @@ final class RenderError extends \RuntimeException
             'too_large',
             413,
             'content is ' . $bytes . ' bytes; the limit is ' . RenderService::MAX_CONTENT_BYTES,
+        );
+    }
+
+    public static function lineTooLong(int $line): self
+    {
+        return new self(
+            'line_too_long',
+            413,
+            'line ' . $line . ' exceeds the ' . InputGuard::MAX_LINE_LENGTH . '-byte line limit',
         );
     }
 

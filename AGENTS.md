@@ -19,7 +19,7 @@ Release `v3.6.4`; tags `v3.1.0`, `v3.2.0`, `v3.2.1`, `v3.4.4`, `v3.5.0`, `v3.6.0
 $env:COMPOSER_HOME = Join-Path ([System.IO.Path]::GetTempPath()) 'composer-home'
 composer install
 # the gates CI runs
-composer test        # PHPUnit: 283 tests, 975 assertions
+composer test        # PHPUnit: 290 tests, 988 assertions
 composer stan        # PHPStan level 6
 Get-ChildItem src,public,templates,tools,tests -Recurse -Filter *.php | ForEach-Object { php -l $_.FullName }
 php -l md.php; php -l index.php; php -l updater.php
@@ -114,7 +114,7 @@ invisible to PHPUnit.
 ## Verify before claiming done
 
 ```powershell
-composer test                                # 283 tests, 975 assertions, exit 0
+composer test                                # 290 tests, 988 assertions, exit 0
 composer stan                                # no errors at level 6
 pwsh -File tools/Invoke-ProjectDoctrine.ps1  # checks: 12, errors: 0, warnings: 0, PASS
 Get-ChildItem src,public,templates,tools,tests -Recurse -Filter *.php | ForEach-Object { php -l $_.FullName }

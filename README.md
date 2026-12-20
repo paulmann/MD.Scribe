@@ -18,7 +18,7 @@ locally, so the whole application works offline.
 [![Release](https://img.shields.io/github/v/release/paulmann/MD.Scribe?label=release&sort=semver)](https://github.com/paulmann/MD.Scribe/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![PHP 8.5](https://img.shields.io/badge/PHP-8.5-777BB4?logo=php&logoColor=white)](https://php.net)
-[![Tests](https://img.shields.io/badge/tests-283%20passed-brightgreen)](tests)
+[![Tests](https://img.shields.io/badge/tests-290%20passed-brightgreen)](tests)
 [![CDN requests](https://img.shields.io/badge/CDN%20requests-0-success)](#zero-cdn-policy)
 
 <img src="https://github.com/paulmann/MD.Scribe/raw/main/assets/social-preview.png"
@@ -298,7 +298,7 @@ Measured on 2026-12-20 against the `main` tree of 3.6.4:
 | --- | ---: | --- |
 | PHP source files | 117 | `Get-ChildItem src,public,templates -Recurse -Filter *.php` |
 | Test files | 33 | `Get-ChildItem tests -Recurse -Filter *.php` |
-| PHPUnit tests | 283 tests, 975 assertions | `composer test` |
+| PHPUnit tests | 290 tests, 988 assertions | `composer test` |
 | Documentation pages | 12 | `Get-ChildItem docs -Filter *.md` |
 | Runtime Composer packages | 2 (`league/commonmark`, `scrivo/highlight.php`) | `composer.json` → `require` |
 | Curated themes | 12 | `config/themes.php` |
@@ -312,7 +312,7 @@ Measured on 2026-12-20 against the `main` tree of 3.6.4:
 composer install                 # dev deps: phpunit, phpstan
 cd tools/frontend && npm install && node build.mjs && cd ../..
 
-composer test                    # 283 PHPUnit tests, 975 assertions
+composer test                    # 290 PHPUnit tests, 988 assertions
 composer stan                    # PHPStan level 6
 php -S localhost:8080 -t public public/router.php
 ```
@@ -416,7 +416,7 @@ works. Step-by-step: **[docs/upgrade-from-v2.md](docs/upgrade-from-v2.md)**.
 ## Contributing
 
 One logical change per pull request, a test for new behaviour, and no new runtime dependency
-without a discussion first. The gates are `composer test` (283 tests) and `composer stan`
+without a discussion first. The gates are `composer test` (290 tests) and `composer stan`
 (PHPStan level 6); both must exit `0`. Conventions, commit style, the documentation language
 policy and the bug-report checklist: **[CONTRIBUTING.md](CONTRIBUTING.md)**. This project follows
 the [Contributor Covenant 2.1](CODE_OF_CONDUCT.md); help with a question or a triage is

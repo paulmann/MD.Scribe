@@ -16,6 +16,7 @@ namespace MdViewer\Files;
 use MdViewer\Core\AuditLog;
 use MdViewer\Core\Config;
 use MdViewer\Core\Logger;
+use MdViewer\Markdown\InputGuard;
 
 final class Uploader
 {
@@ -78,6 +79,10 @@ final class Uploader
         }
         if (!$fromClipboard && $flags['DISABLE_UPLOAD']) {
             return ['ok' => false, 'status' => 403, 'error' => 'Uploads are disabled for this directory.'];
+        }
+        $line = InputGuard::tooLongLine($content);
+        if ($line !== null) {
+            return ['ok' => false, 'status' => 413, 'error' => 'Line ' . $line . ' exceeds the ' . InputGuard::MAX_LINE_LENGTH . '-byte line limit.'];
         }
 
         $filename = $this->sanitizeFilename($filename);

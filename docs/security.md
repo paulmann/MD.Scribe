@@ -20,6 +20,7 @@ is what to actually do.
 | Data loss on delete/update | Soft deletes to trash; pre-update app backups; pre-restore content snapshots |
 | SVG-borne script | Reader/admin image uploads refuse SVG; served SVG (content files) is attachment-only |
 | ReDoS in glossary matching | Term cap (400) + single anchored alternation pattern |
+| DoS via pathological Markdown parsing | `InputGuard`: user input with a line over 4000 bytes is refused (render API `413 line_too_long`, clipboard preview/save, admin preview, reader upload); commonmark pinned to `>=2.10.15` |
 
 ## The 14-layer path validator
 

@@ -1,7 +1,7 @@
 {
     "app": "MD.Scribe",
     "version": "3.6.4",
-    "generated": "2026-12-20T10:21:32+00:00",
+    "generated": "2026-12-20T10:30:32+00:00",
     "php_min": "8.5.0",
     "files": [
         {
@@ -48,7 +48,7 @@
         },
         {
             "path": ".github/PULL_REQUEST_TEMPLATE.md",
-            "sha256": "c4d214a7f4cf6dba4c0e234eaefbafeef7a522a5c5e191c53fbad55178ae41ea",
+            "sha256": "e3c5c13237b97614896a99afb5994545a3af3d26080531def5bd5d48b9f27883",
             "bytes": 1286,
             "version": "3.6.4"
         },
@@ -84,14 +84,14 @@
         },
         {
             "path": "AGENTS.md",
-            "sha256": "ae89cf294e4e6fdb53bd3704e11a8884a6e62f1fac1a35e46ea224621d1e8f05",
+            "sha256": "b38f75a23a9c06623889cd3c145ae688b7b0c2a6eac187fabec6504f72bff047",
             "bytes": 12044,
             "version": "3.6.4"
         },
         {
             "path": "CHANGELOG.md",
-            "sha256": "ec660b72339889a72963ddce70332b731390c73d19596486518800458c7899b3",
-            "bytes": 51329,
+            "sha256": "7a5fc9e9a3619b850223dbd0b76a42e3b34fb6b8c693029ed5293749e5f7461b",
+            "bytes": 51952,
             "version": "3.6.4"
         },
         {
@@ -120,43 +120,43 @@
         },
         {
             "path": "README.de.md",
-            "sha256": "e4177a7875e4dfe34b8899f374d7fd872a079d83a25e2d7860d6c300e5c2a842",
+            "sha256": "5439d43bc9edf07b7f1b1eaf5ba879a792e2b9ff216c985a4b442d98e5399e07",
             "bytes": 25499,
             "version": "3.6.4"
         },
         {
             "path": "README.es.md",
-            "sha256": "0383bea30926a9d652196a941c78cb0b55b6af519ddcddc159c6ff7b297dee05",
+            "sha256": "d0793ccfa9b01609c9b476bb47618e622dcf1089a13568a8a9d9fcb2a0a927f0",
             "bytes": 27174,
             "version": "3.6.4"
         },
         {
             "path": "README.fr.md",
-            "sha256": "7e26bfc8345ad88d23e6b8b40e5b740464445879322bfc6071f805ff7e979940",
+            "sha256": "7e88d33b10ad00e343e1125d53d2dc14eee480df6ac3869d09c7d36b0fa432b7",
             "bytes": 27538,
             "version": "3.6.4"
         },
         {
             "path": "README.hi.md",
-            "sha256": "ab84b2db8627e8c027c5f8eb1c574f9a0538d9aa944d804a2d38be7fb86ad5cb",
+            "sha256": "fa3e211b7a236a58995fc4c4c5f74b19856d7b8de74d7b89673fbc771ac3a6ff",
             "bytes": 41317,
             "version": "3.6.4"
         },
         {
             "path": "README.md",
-            "sha256": "3271a786e2f102dc45281c18ec4a85f792b82e17faea6a2d6c72d652eb698153",
+            "sha256": "1d22674f582d558bb7161ca401148b9d76b23491280ab5711f2ca142aea41464",
             "bytes": 23517,
             "version": "3.6.4"
         },
         {
             "path": "README.ru.md",
-            "sha256": "580bc03f133907927540c11db54df7acd2ea741982ee981b950d817317678245",
-            "bytes": 37136,
+            "sha256": "5f8aa726468f02dc3a7c38808a3f5c5ef57d188e15bfb5673ed81329804ed3c8",
+            "bytes": 37140,
             "version": "3.6.4"
         },
         {
             "path": "README.zh.md",
-            "sha256": "1cae3ce149f618e88b04a9072daf69705e95ac1fa20996101231b61992cd8c66",
+            "sha256": "d9e5fcbe603532cec4e47c560022847472a87258e25eb6870aff4e74f319114e",
             "bytes": 23689,
             "version": "3.6.4"
         },
@@ -174,13 +174,13 @@
         },
         {
             "path": "assets/social-preview.png",
-            "sha256": "63bef0925b18474c5409b5adce9304c6e3a95485d7ac6e51a984200e9e3a8e36",
-            "bytes": 73829,
+            "sha256": "3e93314a738e3845ff0857604f0737c5ec84b94fae58ce155b66387d695c84cd",
+            "bytes": 73856,
             "version": "3.6.4"
         },
         {
             "path": "assets/social-preview.svg",
-            "sha256": "8898054f71d0b057ae6e5a86a6da4d83c82e98a11f839517718e6f39f0a8bab0",
+            "sha256": "55d2d6ee2805649dc72a144587e3d21f3795908fd18ebee3ec761653e4e2993c",
             "bytes": 4330,
             "version": "3.6.4"
         },
@@ -264,7 +264,7 @@
         },
         {
             "path": "docs/AGENTS-context.md",
-            "sha256": "82cf735fd60cc3b0377f93792aff687a86cb1f2efb5371403c187d9b468d96b3",
+            "sha256": "b2d6c24444b23d6332e2f52028b47cd8f6139f58eea228a57d54d5b754ecf9b0",
             "bytes": 42352,
             "version": "3.6.4"
         },
@@ -282,14 +282,14 @@
         },
         {
             "path": "docs/development.md",
-            "sha256": "e1748a816437b82b5f7b57f502caa6da215c66a41a69836b5e7ed04ab91edb79",
+            "sha256": "fdb6f73e535215e6fe7d6d6711c40529ca1fc9483f809b5d8e9532f086cfdeaa",
             "bytes": 16822,
             "version": "3.6.4"
         },
         {
             "path": "docs/http-api.md",
-            "sha256": "727813ddc9efc5578e6a9dc4456610c53576fb4d5ea26c35be02a5b30cca8969",
-            "bytes": 10703,
+            "sha256": "8b0f9c0f7e265a9c89df92590ed42d0ab9b3ea09809e677231d32526dc040608",
+            "bytes": 10806,
             "version": "3.6.4"
         },
         {
@@ -306,8 +306,8 @@
         },
         {
             "path": "docs/security.md",
-            "sha256": "47652d3dce81f0fd95dea20ff079a19d4abbecbc696981a17ffea61af3a710ff",
-            "bytes": 10650,
+            "sha256": "097cbe1e809f8fa4cc9266e85ebe599932b26813f7b85b90d84cd1b6b4b0fd0b",
+            "bytes": 10879,
             "version": "3.6.4"
         },
         {
@@ -726,14 +726,14 @@
         },
         {
             "path": "src/Api/RenderError.php",
-            "sha256": "89957894364ce00d70f43e715146e455bd3619801d4b5e8db06dfad92c860a72",
-            "bytes": 1369,
+            "sha256": "7ee205a2cbfaa6fcdee5f4401d09289ee8e38e2780f93a0cab2459bfbc44c96c",
+            "bytes": 1653,
             "version": "3.6.4"
         },
         {
             "path": "src/Api/RenderService.php",
-            "sha256": "2fc44353359e07ced27a659e18db622f00bd54ab24b0cab9a60ead55cb361617",
-            "bytes": 7984,
+            "sha256": "646185ed04043483e4b3102e8f14ebdf169974f542f74d85381c27876c51381f",
+            "bytes": 8225,
             "version": "3.6.4"
         },
         {
@@ -882,8 +882,8 @@
         },
         {
             "path": "src/Files/Uploader.php",
-            "sha256": "99658a6d6eabc0505091944c1cd1e40b47b4af3c9321b418e81f834594813683",
-            "bytes": 7146,
+            "sha256": "d2f25aa40e5e0b0b86367dd475ee30c0c8b2bc91c8f5171405e028b73641d8d6",
+            "bytes": 7422,
             "version": "3.6.4"
         },
         {
@@ -894,14 +894,14 @@
         },
         {
             "path": "src/Http/AdminKernel.php",
-            "sha256": "a1786fcbf2042524625b3308cfd9e60b9de244f951b587dbe74a0152a4b10da2",
-            "bytes": 31116,
+            "sha256": "ce7dd3b1249d299d4737a3d0831aad02dbd5fd2bdfba4ed8bde684804153ff19",
+            "bytes": 31329,
             "version": "3.6.4"
         },
         {
             "path": "src/Http/Controllers/ApiController.php",
-            "sha256": "4be6798cf1e2e178086c60cad0b40491a9f7e48c86c2d9ff6b9558f86f1b1676",
-            "bytes": 6831,
+            "sha256": "237867b677cd7af0853a059861f4b672982d55cbaca5b1ef09701fe65038fb0a",
+            "bytes": 7059,
             "version": "3.6.4"
         },
         {
@@ -1124,6 +1124,12 @@
             "path": "src/Markdown/HtmlSanitizer.php",
             "sha256": "6257e64b80df82863c1f9448e5e0774bb1e64cf70f700ce134842d85af4e98bd",
             "bytes": 19281,
+            "version": "3.6.4"
+        },
+        {
+            "path": "src/Markdown/InputGuard.php",
+            "sha256": "14ca34334d0eb36fcfc9b17bedcafaa821d1f91302b12eb43aac27cb38f5669d",
+            "bytes": 1526,
             "version": "3.6.4"
         },
         {

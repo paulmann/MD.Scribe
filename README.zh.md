@@ -17,7 +17,7 @@ MD.Scribe 是一个用 PHP 8.5 构建的自托管 Markdown 文档平台：一个
 [![发布](https://img.shields.io/github/v/release/paulmann/MD.Scribe?label=release&sort=semver)](https://github.com/paulmann/MD.Scribe/releases)
 [![许可证：MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![PHP 8.5](https://img.shields.io/badge/PHP-8.5-777BB4?logo=php&logoColor=white)](https://php.net)
-[![测试](https://img.shields.io/badge/tests-283%20passed-brightgreen)](tests)
+[![测试](https://img.shields.io/badge/tests-290%20passed-brightgreen)](tests)
 [![CDN 请求](https://img.shields.io/badge/CDN%20requests-0-success)](#零-cdn-策略)
 
 <img src="https://github.com/paulmann/MD.Scribe/raw/main/assets/social-preview.png"
@@ -279,7 +279,7 @@ curl -H "X-Api-Key: $API_KEY" -H 'Content-Type: application/json' \
 | --- | ---: | --- |
 | PHP 源文件 | 116 | `Get-ChildItem src,public,templates -Recurse -Filter *.php` |
 | 测试文件 | 22 | `Get-ChildItem tests -Recurse -Filter *.php` |
-| PHPUnit 测试 | 283 个测试，975 条断言 | `composer test` |
+| PHPUnit 测试 | 290 个测试，988 条断言 | `composer test` |
 | 文档页面 | 12 | `Get-ChildItem docs -Filter *.md` |
 | 运行时 Composer 包 | 2 个（`league/commonmark`、`scrivo/highlight.php`） | `composer.json` → `require` |
 | 精选主题 | 12 | `config/themes.php` |
@@ -293,7 +293,7 @@ curl -H "X-Api-Key: $API_KEY" -H 'Content-Type: application/json' \
 composer install                 # dev deps: phpunit, phpstan
 cd tools/frontend && npm install && node build.mjs && cd ../..
 
-composer test                    # 283 PHPUnit tests, 975 assertions
+composer test                    # 290 PHPUnit tests, 988 assertions
 composer stan                    # PHPStan level 6
 php -S localhost:8080 -t public public/router.php
 ```

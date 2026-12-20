@@ -144,4 +144,15 @@ final class AdminKernelCsrfTest extends TestCase
 
         self::assertSame(401, $response->status());
     }
+
+    public function testPreviewRefusesALongLine(): void
+    {
+        $response = $this->dispatch(
+            ['action' => 'preview'],
+            ['_token' => self::CSRF, 'content' => str_repeat('a', 4001)],
+            'POST',
+        );
+
+        self::assertSame(413, $response->status());
+    }
 }

@@ -140,7 +140,7 @@ Consequences worth remembering:
 ## Backend tooling
 
 ```bash
-composer test             # PHPUnit (283 tests, 975 assertions)
+composer test             # PHPUnit (290 tests, 988 assertions)
 composer stan             # PHPStan level 6 (strict types everywhere)
 composer check            # both
 php tools/build-manifest.php   # regenerate config/manifest.json (release step)

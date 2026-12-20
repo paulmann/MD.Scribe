@@ -47,6 +47,13 @@ action names) stay unchanged.
 
 ### Fixed
 
+- **Markdown line-length DoS (high).** Inline parsing cost is quadratic in the length of one
+  line: measured on PHP 8.5.14 with commonmark 2.10.15, 100 kB of `*b* ` on one line takes
+  ~10 s while the same bytes as plain text take 44 ms. Content-size caps alone do not stop it
+  (256 kB via the machine render API, 4 MB via the clipboard preview, which is enabled by
+  default for readers). `InputGuard` now refuses user input with a line over 4000 bytes at
+  the entry points: render API `413 line_too_long`, clipboard preview/save, admin preview and
+  reader upload. Documents already stored on disk are not re-checked.
 - **CSRF on GET admin actions (critical).** `AdminKernel::handle()` validated the token only on
   POST while the action name came from the query string; a top-level cross-site GET
   (SameSite=Lax sends the cookie) could run `settings.regenerate-key`, `index.rebuild`,
@@ -82,7 +89,7 @@ action names) stay unchanged.
 
 ### Verification
 
-- PHPUnit on Windows, PHP 8.5.14: 283 tests, 975 assertions, 12 skipped (the symlink cases need
+- PHPUnit on Windows, PHP 8.5.14: 290 tests, 988 assertions, 12 skipped (the symlink cases need
   a privilege Windows does not grant; CI runs them on Linux); PHPStan level 6 clean; doctrine
   checker 12 checks, 0 errors, 0 warnings.
 - `composer audit`: no advisories. `php -l` clean across `src`, `public`, `templates`, `tools`,

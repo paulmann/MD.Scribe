@@ -20,7 +20,7 @@ ligne.
 [![Version](https://img.shields.io/github/v/release/paulmann/MD.Scribe?label=release&sort=semver)](https://github.com/paulmann/MD.Scribe/releases)
 [![Licence : MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![PHP 8.5](https://img.shields.io/badge/PHP-8.5-777BB4?logo=php&logoColor=white)](https://php.net)
-[![Tests](https://img.shields.io/badge/tests-283%20passed-brightgreen)](tests)
+[![Tests](https://img.shields.io/badge/tests-290%20passed-brightgreen)](tests)
 [![Requêtes CDN](https://img.shields.io/badge/CDN%20requests-0-success)](#politique-zéro-cdn)
 
 <img src="https://github.com/paulmann/MD.Scribe/raw/main/assets/social-preview.png"
@@ -306,7 +306,7 @@ Mesuré le 2026-11-14 sur l'arbre `main` de 3.6.0 :
 | --- | ---: | --- |
 | Fichiers source PHP | 116 | `Get-ChildItem src,public,templates -Recurse -Filter *.php` |
 | Fichiers de test | 22 | `Get-ChildItem tests -Recurse -Filter *.php` |
-| Tests PHPUnit | 283 tests, 975 assertions | `composer test` |
+| Tests PHPUnit | 290 tests, 988 assertions | `composer test` |
 | Pages de documentation | 12 | `Get-ChildItem docs -Filter *.md` |
 | Paquets Composer à l'exécution | 2 (`league/commonmark`, `scrivo/highlight.php`) | `composer.json` → `require` |
 | Thèmes sélectionnés | 12 | `config/themes.php` |
@@ -320,7 +320,7 @@ Mesuré le 2026-11-14 sur l'arbre `main` de 3.6.0 :
 composer install                 # dev deps: phpunit, phpstan
 cd tools/frontend && npm install && node build.mjs && cd ../..
 
-composer test                    # 283 PHPUnit tests, 975 assertions
+composer test                    # 290 PHPUnit tests, 988 assertions
 composer stan                    # PHPStan level 6
 php -S localhost:8080 -t public public/router.php
 ```

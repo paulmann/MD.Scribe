@@ -322,7 +322,7 @@ enforces `declare(strict_types=1)` in every `src/` file and a PHPStan ratchet th
 forbids new `ignoreErrors` entries (`phpstan.neon:33-34`).
 
 Baseline at 3.6.4 on Windows (PHP 8.5.14): `php vendor\bin\phpunit --no-coverage`
-reports `OK (283 tests, 975 assertions)`, exit 0; PHPStan level 6 is clean;
+reports `OK (290 tests, 988 assertions)`, exit 0; PHPStan level 6 is clean;
 the doctrine checker reports `checks: 12, errors: 0, warnings: 0` (`PASS`). The three
 checks added in 3.4.4 — the manifest media type, the table-layout rules (including
 "both CSS copies are identical") and the ban on paste-ready `types { }` snippets in

@@ -68,6 +68,7 @@ Failures — `{ok: false, error: {code, message}}`:
 | `422` | `empty_content` | `content` missing, not a string, or whitespace only |
 | `422` | `bad_format` | `format` not one of `auto`, `markdown`, `html`, `text` |
 | `413` | `too_large` | `content` above `262144` bytes (256 KiB) |
+| `413` | `line_too_long` | a Markdown line exceeds 4000 bytes (quadratic inline-parse guard, 3.6.4) |
 
 ```json
 {"ok": false, "error": {"code": "bad_key", "message": "invalid or missing API key"}}

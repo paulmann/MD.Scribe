@@ -438,6 +438,10 @@ final class AdminKernel
         if ($markdown === '' || strlen($markdown) > 8 * 1024 * 1024) {
             return Response::json(['ok' => false, 'error' => 'empty or oversized'], 400);
         }
+        $line = \MdViewer\Markdown\InputGuard::tooLongLine($markdown);
+        if ($line !== null) {
+            return Response::json(['ok' => false, 'error' => 'line_too_long', 'line' => $line], 413);
+        }
         $result = $this->app->markdown()->render($markdown, [
             'docDir' => '',
             'docPath' => '',

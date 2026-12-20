@@ -28,6 +28,7 @@ declare(strict_types=1);
 namespace MdViewer\Api;
 
 use MdViewer\Markdown\HtmlSanitizer;
+use MdViewer\Markdown\InputGuard;
 use MdViewer\Standalone\Renderer;
 
 final class RenderService
@@ -89,6 +90,13 @@ final class RenderService
         }
 
         $format = $requested === 'auto' ? self::detectFormat($content) : $requested;
+
+        if ($format === 'markdown') {
+            $line = InputGuard::tooLongLine($content);
+            if ($line !== null) {
+                throw RenderError::lineTooLong($line);
+            }
+        }
 
         $html = match ($format) {
             'markdown' => $this->renderMarkdown($content),

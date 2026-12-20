@@ -19,7 +19,7 @@ gesamte Anwendung offline arbeitet.
 [![Veröffentlichung](https://img.shields.io/github/v/release/paulmann/MD.Scribe?label=release&sort=semver)](https://github.com/paulmann/MD.Scribe/releases)
 [![Lizenz: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![PHP 8.5](https://img.shields.io/badge/PHP-8.5-777BB4?logo=php&logoColor=white)](https://php.net)
-[![Tests](https://img.shields.io/badge/tests-283%20passed-brightgreen)](tests)
+[![Tests](https://img.shields.io/badge/tests-290%20passed-brightgreen)](tests)
 [![CDN-Anfragen](https://img.shields.io/badge/CDN%20requests-0-success)](#zero-cdn-richtlinie)
 
 <img src="https://github.com/paulmann/MD.Scribe/raw/main/assets/social-preview.png"
@@ -300,7 +300,7 @@ Gemessen am 2026-11-14 gegen den `main`-Baum von 3.6.0:
 | --- | ---: | --- |
 | PHP-Quelldateien | 116 | `Get-ChildItem src,public,templates -Recurse -Filter *.php` |
 | Testdateien | 22 | `Get-ChildItem tests -Recurse -Filter *.php` |
-| PHPUnit-Tests | 283 Tests, 975 Assertions | `composer test` |
+| PHPUnit-Tests | 290 Tests, 988 Assertions | `composer test` |
 | Dokumentationsseiten | 12 | `Get-ChildItem docs -Filter *.md` |
 | Composer-Pakete zur Laufzeit | 2 (`league/commonmark`, `scrivo/highlight.php`) | `composer.json` → `require` |
 | Kuratierte Themes | 12 | `config/themes.php` |
@@ -314,7 +314,7 @@ Gemessen am 2026-11-14 gegen den `main`-Baum von 3.6.0:
 composer install                 # dev deps: phpunit, phpstan
 cd tools/frontend && npm install && node build.mjs && cd ../..
 
-composer test                    # 283 PHPUnit tests, 975 assertions
+composer test                    # 290 PHPUnit tests, 988 assertions
 composer stan                    # PHPStan level 6
 php -S localhost:8080 -t public public/router.php
 ```

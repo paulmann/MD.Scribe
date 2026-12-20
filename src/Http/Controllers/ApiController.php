@@ -24,6 +24,7 @@ use MdViewer\Core\Manifest;
 use MdViewer\Core\Response;
 use MdViewer\Files\MarkdownRepository;
 use MdViewer\Markdown\ExcerptService;
+use MdViewer\Markdown\InputGuard;
 
 final class ApiController
 {
@@ -121,6 +122,10 @@ final class ApiController
         $markdown = (string) ($this->app->request->post('markdown') ?? '');
         if ($markdown === '' || strlen($markdown) > 4 * 1024 * 1024) {
             return Response::json(['ok' => false, 'error' => 'empty or oversized payload'], 400);
+        }
+        $line = InputGuard::tooLongLine($markdown);
+        if ($line !== null) {
+            return Response::json(['ok' => false, 'error' => 'line_too_long', 'line' => $line], 413);
         }
 
         $result = $this->app->markdown()->render($markdown, [
